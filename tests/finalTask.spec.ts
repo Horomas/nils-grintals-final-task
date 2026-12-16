@@ -19,3 +19,17 @@ test('TC-SHOP-002 Search: keyword search returns only matching products', async 
     const nonMatching = names.filter(name => !/dress/i.test(name));
     expect(nonMatching).toEqual([]);
 });
+
+test('TC-SHOP-005 Product detail: product information page shows correct data', async ({ productsPage, productDetailPage }) => {
+    // 1. Navigate to the Products page
+    await productsPage.open();
+
+    // 2. Click "View Product" for any product in the list (the first one)
+    await productsPage.viewProduct();
+    await productDetailPage.assertOnPage();
+
+    // 3. Inspect the product detail section
+    // Expected: name visible and non-empty; category, price, availability, condition,
+    // brand present and non-empty; Add to cart button present
+    await productDetailPage.assertProductInfoShown();
+});

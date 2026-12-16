@@ -1,5 +1,6 @@
 import { test as base } from '@playwright/test';
 import { ProductsPage } from '../pages/automationExercise/ProductsPage';
+import { ProductDetailPage } from '../pages/automationExercise/ProductDetailPage';
 
 // automationexercise.com loads Google's cookie-consent dialog and Google ads.
 // The dialog covers the page and blocks clicks, so these requests are cancelled.
@@ -8,6 +9,7 @@ const BLOCKED = /fundingchoicesmessages|googlesyndication|doubleclick|adservice/
 // Tells TypeScript which new fixtures this file adds, and their types.
 type ShopFixtures = {
     productsPage: ProductsPage;
+    productDetailPage: ProductDetailPage;
 };
 
 export const test = base.extend<ShopFixtures>({
@@ -22,6 +24,10 @@ export const test = base.extend<ShopFixtures>({
     // `new ProductsPage(page)` themselves.
     productsPage: async ({ page }, use) => {
         await use(new ProductsPage(page));
+    },
+
+    productDetailPage: async ({ page }, use) => {
+        await use(new ProductDetailPage(page));
     },
 });
 

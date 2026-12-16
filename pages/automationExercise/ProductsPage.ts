@@ -45,6 +45,11 @@ export class ProductsPage extends BaseShopPage {
         await this.searchButton.click();
     }
 
+    // index 0 = first card in the grid
+    async viewProduct(index = 0): Promise<void> {
+        await this.productCards.nth(index).getByRole('link', { name: 'View Product' }).click();
+    }
+
     // Reads
 
     async getProductNames(): Promise<string[]> {
