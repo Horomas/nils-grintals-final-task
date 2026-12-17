@@ -1,5 +1,11 @@
 import { expect, type Locator, type Page } from '@playwright/test';
 import { BaseShopPage } from './BaseShopPage';
+import { parsePrice } from '../../utils/parsePrice';
+
+export type ProductSummary = {
+    name: string;
+    price: number;
+};
 
 export class ProductsPage extends BaseShopPage {
     readonly searchInput: Locator;
@@ -8,6 +14,9 @@ export class ProductsPage extends BaseShopPage {
     readonly searchedProductsHeading: Locator;
     readonly productCards: Locator;
     readonly productNames: Locator;
+    readonly cartModal: Locator;
+    readonly continueShoppingButton: Locator;
+    readonly viewCartLink: Locator;
 
     constructor(page: Page) {
         super(page);
@@ -19,6 +28,10 @@ export class ProductsPage extends BaseShopPage {
         this.productCards = page.locator('.features_items .product-image-wrapper');
         // Each card has the name twice; .productinfo is the always-visible copy.
         this.productNames = this.productCards.locator('.productinfo p');
+        // "Added!" pop-up after Add to cart. Its button and link are searched only inside it.
+        this.cartModal = page.locator('#cartModal');
+        this.continueShoppingButton = this.cartModal.getByRole('button', { name: 'Continue Shopping' });
+        this.viewCartLink = this.cartModal.getByRole('link', { name: 'View Cart' });
     }
 
     // Assertions
@@ -50,9 +63,34 @@ export class ProductsPage extends BaseShopPage {
         await this.productCards.nth(index).getByRole('link', { name: 'View Product' }).click();
     }
 
+    // Hovering slides an overlay over the card; its Add to cart button is the one to click.
+    async addToCart(index: number): Promise<void> {
+        const card = this.productCards.nth(index);
+        await card.hover();
+        await card.locator('.product-overlay').getByText('Add to cart').click();
+        await expect(this.cartModal).toBeVisible();
+    }
+
+    async continueShopping(): Promise<void> {
+        await this.continueShoppingButton.click();
+        await expect(this.cartModal).toBeHidden();
+    }
+
+    async viewCartFromModal(): Promise<void> {
+        await this.viewCartLink.click();
+    }
+
     // Reads
 
     async getProductNames(): Promise<string[]> {
         return this.productNames.allTextContents();
+    }
+
+    async getProductSummary(index: number): Promise<ProductSummary> {
+        const info = this.productCards.nth(index).locator('.productinfo');
+        return {
+            name: await info.locator('p').innerText(),
+            price: parsePrice(await info.locator('h2').innerText()),
+        };
     }
 }

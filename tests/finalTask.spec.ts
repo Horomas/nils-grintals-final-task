@@ -20,6 +20,37 @@ test('TC-SHOP-002 Search: keyword search returns only matching products', async 
     expect(nonMatching).toEqual([]);
 });
 
+test('TC-SHOP-003 Cart: adding multiple products updates the item count', async ({ productsPage, cartPage }) => {
+    // 1. Navigate to the Products page
+    await productsPage.open();
+    const first = await productsPage.getProductSummary(0);
+    const second = await productsPage.getProductSummary(1);
+
+    // 2. Hover over the first product and click Add to cart; in the modal click Continue Shopping
+    await productsPage.addToCart(0);
+    await productsPage.continueShopping();
+
+    // 3-4. Hover over the second product and click Add to cart; in the modal click View Cart
+    await productsPage.addToCart(1);
+    await productsPage.viewCartFromModal();
+    await cartPage.assertOnPage();
+
+    // Expected: exactly 2 rows in the product table
+    await expect(cartPage.rows).toHaveCount(2);
+
+    // Expected: each row shows the correct name, unit price, quantity 1 and line total
+    const rows = await cartPage.getRows();
+    expect(rows).toEqual([
+        { name: first.name, price: first.price, quantity: 1, total: first.price },
+        { name: second.name, price: second.price, quantity: 1, total: second.price },
+    ]);
+
+    // Expected: the cart total equals the sum of both product prices.
+    // The cart page shows no overall total, so the line totals are added up instead.
+    const cartTotal = rows.reduce((sum, row) => sum + row.total, 0);
+    expect(cartTotal).toBe(first.price + second.price);
+});
+
 test('TC-SHOP-005 Product detail: product information page shows correct data', async ({ productsPage, productDetailPage }) => {
     // 1. Navigate to the Products page
     await productsPage.open();

@@ -1,6 +1,7 @@
 import { test as base } from '@playwright/test';
 import { ProductsPage } from '../pages/automationExercise/ProductsPage';
 import { ProductDetailPage } from '../pages/automationExercise/ProductDetailPage';
+import { CartPage } from '../pages/automationExercise/CartPage';
 
 // automationexercise.com loads Google's cookie-consent dialog and Google ads.
 // The dialog covers the page and blocks clicks, so these requests are cancelled.
@@ -10,6 +11,7 @@ const BLOCKED = /fundingchoicesmessages|googlesyndication|doubleclick|adservice/
 type ShopFixtures = {
     productsPage: ProductsPage;
     productDetailPage: ProductDetailPage;
+    cartPage: CartPage;
 };
 
 export const test = base.extend<ShopFixtures>({
@@ -28,6 +30,10 @@ export const test = base.extend<ShopFixtures>({
 
     productDetailPage: async ({ page }, use) => {
         await use(new ProductDetailPage(page));
+    },
+
+    cartPage: async ({ page }, use) => {
+        await use(new CartPage(page));
     },
 });
 
