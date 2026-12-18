@@ -94,3 +94,62 @@ test('TC-SHOP-005 Product detail: product information page shows correct data', 
     // brand present and non-empty; Add to cart button present
     await productDetailPage.assertProductInfoShown();
 });
+
+test('TC-SHOP-006 API: GET /api/productsList returns a valid product list', async ({ shopApi }) => {
+    // 1-2. Send GET /api/productsList and parse the JSON response
+    const body = await shopApi.getProducts();
+
+    // Expected: responseCode equals 200
+    expect(body.responseCode).toBe(200);
+
+    // Expected: products is an array with at least one element
+    expect(Array.isArray(body.products)).toBe(true);
+    const products = body.products ?? [];
+    expect(products.length).toBeGreaterThan(0);
+
+    // Expected: each product object has id, name, price, brand, category
+    for (const product of products) {
+        expect(product).toMatchObject({
+            id: expect.any(Number),
+            name: expect.any(String),
+            price: expect.any(String),
+            brand: expect.any(String),
+            category: expect.any(Object),
+        });
+    }
+
+    // Expected: all id values are unique (a Set drops duplicates, so the sizes must match)
+    const ids = products.map(product => product.id);
+    expect(new Set(ids).size).toBe(ids.length);
+});
+
+test('TC-SHOP-007 API: POST /api/searchProduct returns matching results', async ({ shopApi }) => {
+    // Known issue: the API search also matches on category, so "top" returns products in
+    // "Tops & Shirts" whose names don't contain "top" (e.g. "Little Girls Mr. Panda Shirt").
+    test.fail(true, 'Search API returns products whose name does not contain the keyword');
+
+    // 1-2. Send POST /api/searchProduct with search_product=top and parse the JSON response
+    const body = await shopApi.searchProducts('top');
+
+    // Expected: responseCode equals 200
+    expect(body.responseCode).toBe(200);
+
+    // Expected: products array is non-empty
+    const products = body.products ?? [];
+    expect(products.length).toBeGreaterThan(0);
+
+    // Expected: every product name contains "top" (case-insensitive)
+    const nonMatching = products.map(product => product.name).filter(name => !/top/i.test(name));
+    expect(nonMatching).toEqual([]);
+});
+
+test('TC-SHOP-008 API: POST /api/searchProduct with missing parameter returns 400', async ({ shopApi }) => {
+    // 1-2. Send POST /api/searchProduct with an empty body and parse the JSON response
+    const body = await shopApi.searchProducts();
+
+    // Expected: responseCode equals 400
+    expect(body.responseCode).toBe(400);
+
+    // Expected: message is present and describes the missing parameter
+    expect(body.message).toMatch(/search_product parameter is missing/i);
+});
