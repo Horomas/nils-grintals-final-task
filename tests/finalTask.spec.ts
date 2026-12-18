@@ -51,6 +51,36 @@ test('TC-SHOP-003 Cart: adding multiple products updates the item count', async 
     expect(cartTotal).toBe(first.price + second.price);
 });
 
+test('TC-SHOP-004 Cart: removing a product updates the cart', async ({ page, productsPage, cartPage }) => {
+    // Collects uncaught JavaScript errors from the page, for the "no error" check at the end.
+    const pageErrors: Error[] = [];
+    page.on('pageerror', error => pageErrors.push(error));
+
+    // Precondition: one product in the cart (seeded via the UI)
+    await productsPage.open();
+    const product = await productsPage.getProductSummary(0);
+    await productsPage.addToCart(0);
+    await productsPage.continueShopping();
+
+    // 1. Navigate to /view_cart
+    await cartPage.open();
+    await expect(cartPage.rowFor(product.name)).toHaveCount(1);
+
+    // 2. Click the x (delete) icon in the row of the product to remove
+    await cartPage.removeProduct(product.name);
+
+    // 3. Observe the cart state
+    // Expected: the deleted row is gone (toHaveCount retries until the row is removed)
+    await expect(cartPage.rowFor(product.name)).toHaveCount(0);
+
+    // Expected: the cart is now empty, so "Cart is empty!" is visible
+    await expect(cartPage.emptyCartMessage).toBeVisible();
+
+    // Expected: the page did not navigate away or throw an error
+    await cartPage.assertOnPage();
+    expect(pageErrors).toEqual([]);
+});
+
 test('TC-SHOP-005 Product detail: product information page shows correct data', async ({ productsPage, productDetailPage }) => {
     // 1. Navigate to the Products page
     await productsPage.open();

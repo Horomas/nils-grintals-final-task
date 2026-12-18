@@ -24,6 +24,13 @@ export class CartPage extends BaseShopPage {
         this.emptyCartMessage = page.getByText('Cart is empty!');
     }
 
+    // Locators that depend on a value
+
+    // The table row whose text contains the product name.
+    rowFor(productName: string): Locator {
+        return this.rows.filter({ hasText: productName });
+    }
+
     // Assertions
 
     async assertOnPage(): Promise<void> {
@@ -36,6 +43,11 @@ export class CartPage extends BaseShopPage {
     async open(): Promise<void> {
         await this.goto('/view_cart');
         await this.assertOnPage();
+    }
+
+    // The x icon has no text or label, so it's found by its class inside the product's row.
+    async removeProduct(productName: string): Promise<void> {
+        await this.rowFor(productName).locator('.cart_quantity_delete').click();
     }
 
     // Reads
