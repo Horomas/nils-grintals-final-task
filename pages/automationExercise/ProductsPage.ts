@@ -48,8 +48,24 @@ export class ProductsPage extends BaseShopPage {
 
     // Actions
 
+    // Runs `navigate` (whatever opens the Products page: a goto, a navbar click...) and waits
+    // until the product grid has loaded.
+    // The brief specifies waiting for /api/productsList.
+    // The site renders the product grid server-side in the /products
+    // HTML response and does not request that API during navigation.
+    async loadGridAfter(navigate: () => Promise<void>): Promise<void> {
+        // Started before navigating, so the response can't arrive before we listen for it.
+        const gridResponse = this.page.waitForResponse(response =>
+            response.request().resourceType() === 'document' &&
+            new URL(response.url()).pathname === '/products');
+        await navigate();
+        expect((await gridResponse).status()).toBe(200);
+        // A 200 response doesn't by itself mean the grid is on screen yet.
+        await expect(this.productCards.first()).toBeVisible();
+    }
+
     async open(): Promise<void> {
-        await this.goto('/products');
+        await this.loadGridAfter(() => this.goto('/products'));
         await this.assertOnPage();
     }
 

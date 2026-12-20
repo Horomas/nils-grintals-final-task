@@ -14,6 +14,7 @@ export class CartPage extends BaseShopPage {
     readonly cartTable: Locator;
     readonly rows: Locator;
     readonly emptyCartMessage: Locator;
+    readonly proceedToCheckoutButton: Locator;
 
     constructor(page: Page) {
         super(page);
@@ -22,6 +23,8 @@ export class CartPage extends BaseShopPage {
         // One <tr> per product; the header row is in <thead>, so it's excluded.
         this.rows = this.cartTable.locator('tbody tr');
         this.emptyCartMessage = page.getByText('Cart is empty!');
+        // An <a> without an href, so it has no "link" role; found by its text instead.
+        this.proceedToCheckoutButton = page.getByText('Proceed To Checkout');
     }
 
     // Locators that depend on a value
@@ -48,6 +51,11 @@ export class CartPage extends BaseShopPage {
     // The x icon has no text or label, so it's found by its class inside the product's row.
     async removeProduct(productName: string): Promise<void> {
         await this.rowFor(productName).locator('.cart_quantity_delete').click();
+    }
+
+    // For a logged-in user this opens /checkout.
+    async proceedToCheckout(): Promise<void> {
+        await this.proceedToCheckoutButton.click();
     }
 
     // Reads

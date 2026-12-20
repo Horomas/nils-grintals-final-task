@@ -1,7 +1,13 @@
 import { test as base } from '@playwright/test';
+import { ShopHomePage } from '../pages/automationExercise/ShopHomePage';
+import { SignupLoginPage } from '../pages/automationExercise/SignupLoginPage';
+import { AccountCreationPage } from '../pages/automationExercise/AccountCreationPage';
 import { ProductsPage } from '../pages/automationExercise/ProductsPage';
 import { ProductDetailPage } from '../pages/automationExercise/ProductDetailPage';
 import { CartPage } from '../pages/automationExercise/CartPage';
+import { CheckoutPage } from '../pages/automationExercise/CheckoutPage';
+import { PaymentPage } from '../pages/automationExercise/PaymentPage';
+import { PaymentConfirmationPage } from '../pages/automationExercise/PaymentConfirmationPage';
 import { ShopApiClient } from '../utils/shopApiClient';
 
 // automationexercise.com loads Google's cookie-consent dialog and Google ads.
@@ -10,9 +16,15 @@ const BLOCKED = /fundingchoicesmessages|googlesyndication|doubleclick|adservice/
 
 // Tells TypeScript which new fixtures this file adds, and their types.
 type ShopFixtures = {
+    shopHomePage: ShopHomePage;
+    signupLoginPage: SignupLoginPage;
+    accountCreationPage: AccountCreationPage;
     productsPage: ProductsPage;
     productDetailPage: ProductDetailPage;
     cartPage: CartPage;
+    checkoutPage: CheckoutPage;
+    paymentPage: PaymentPage;
+    paymentConfirmationPage: PaymentConfirmationPage;
     shopApi: ShopApiClient;
 };
 
@@ -24,8 +36,20 @@ export const test = base.extend<ShopFixtures>({
         await use(page);
     },
 
-    // Convenience: tests can ask for `productsPage` instead of writing
-    // `new ProductsPage(page)` themselves.
+    // Convenience: tests can ask for `shopHomePage` instead of writing
+    // `new ShopHomePage(page)` themselves. Same for the page objects below.
+    shopHomePage: async ({ page }, use) => {
+        await use(new ShopHomePage(page));
+    },
+
+    signupLoginPage: async ({ page }, use) => {
+        await use(new SignupLoginPage(page));
+    },
+
+    accountCreationPage: async ({ page }, use) => {
+        await use(new AccountCreationPage(page));
+    },
+
     productsPage: async ({ page }, use) => {
         await use(new ProductsPage(page));
     },
@@ -36,6 +60,18 @@ export const test = base.extend<ShopFixtures>({
 
     cartPage: async ({ page }, use) => {
         await use(new CartPage(page));
+    },
+
+    checkoutPage: async ({ page }, use) => {
+        await use(new CheckoutPage(page));
+    },
+
+    paymentPage: async ({ page }, use) => {
+        await use(new PaymentPage(page));
+    },
+
+    paymentConfirmationPage: async ({ page }, use) => {
+        await use(new PaymentConfirmationPage(page));
     },
 
     // Built from `request` (HTTP calls, no browser), so API tests don't open a page.
